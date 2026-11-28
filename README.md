@@ -1,6 +1,7 @@
 # sptc-gate
 
-Admission control for speculative LLM calls on a shared vLLM/SGLang/Tensor-RT LLM server.
+Admission control and adaptive concurrency for speculative LLM calls on shared inference
+servers (vLLM, SGLang, TensorRT-LLM).
 
 Agents increasingly fire LLM sub-calls before they know they need them: speculative tool
 calls, guessed next steps, prefetches. On a shared vLLM server that work is
@@ -283,10 +284,11 @@ benchmark have 89 more tests, with their own environment:
   new one for the cap, 2.05× and 1.77× for the plugin (geometric mean over four
   programs). No speculation costs 1.84×
   ([T4 check](results/modal_t4_bench/RESULTS.md)).
-- The SGLang port is tested against SGLang's own scheduling code, not yet on a live
-  SGLang server.
-- sptc-gate was only measured on the vLLM engine, although both SGLang and Tensor-RT LLM
-  ports have been tested against their own scheduling code and is working.
+- Benchmarked on vLLM only. The gate's SGLang port is tested against SGLang's own
+  scheduling code, not on a live SGLang server. There is no gate for TensorRT-LLM: what
+  runs there is the adaptive client (patches 8 and 9), run on a 1.4.0rc3 server on one
+  L4 without repeats, where it did no harm and showed no speed-up
+  ([record](results/modal_trtllm/RESULTS.md)).
 - Novelty is narrow. Best-effort / scavenger classes are a known idea (Echo, HyGen, vLLM
   RFC #24256). What is new is applying one to speculative LLM sub-calls inside the
   per-step scheduler, with near-certain speculation exempted
